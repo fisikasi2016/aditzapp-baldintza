@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="eu">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Aditzak</title>
+
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#2563eb" />
+
+  <!-- Lizentzia metadatuak -->
+  <link rel="license" href="https://creativecommons.org/licenses/by-nc/4.0/" />
+  <meta name="license" content="CC BY-NC 4.0" />
+  <meta name="author" content="@Fisikasi" />
+
+  <style>
+    :root{
+      --blue:#2563eb;
+      --green:#16a34a;
+      --black:#111827;
+      --border:#d1d5db;
+    }
+
+    body{
+      font-family: system-ui, Arial, sans-serif;
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #ffffff;
+    }
+
+    .wrap{
+      width: min(980px, 92vw);
+      text-align: center;
+      padding: 28px 18px 22px;
+    }
+
+    .panel{
+      display:flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin: 14px 0 18px;
+    }
+
+    .actions{
+      display:flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin: 8px 0 18px;
+    }
+
+    button{
+      padding: 16px 22px;
+      border-radius: 18px;
+      border: 2px solid var(--border);
+      background: #fff;
+      cursor: pointer;
+      font-weight: 900;
+      font-size: 22px;
+      letter-spacing: .4px;
+    }
+
+    button.selected{
+      background: var(--blue);
+      color: #fff;
+      border-color: var(--blue);
+    }
+
+    #sakatuBtn{
+      background: var(--green);
+      color: #fff;
+      border-color: var(--green);
+    }
+
+    #emaitzakBtn{
+      background: var(--black);
+      color: #fff;
+      border-color: var(--black);
+    }
+
+    .pill{
+      font-size: 30px;
+      font-weight: 1000;
+      padding: 14px 20px;
+      border-radius: 999px;
+      display: inline-block;
+      border: 2px solid #e5e7eb;
+      min-width: min(760px, 92vw);
+      text-align: center;
+      letter-spacing: 2px;
+      background: #fef9c3;
+    }
+
+    .box{
+      margin: 16px auto 0;
+      padding: 16px 18px;
+      border: 2px dashed #bdbdbd;
+      border-radius: 18px;
+      max-width: 820px;
+      background: #fff;
+    }
+
+    .box h3{
+      margin: 0 0 10px;
+      font-size: 16px;
+      opacity: .8;
+      letter-spacing: 1px;
+    }
+
+    .line{
+      margin: 10px 0 0;
+      font-weight: 1000;
+      font-size: 22px;
+    }
+
+    .muted{
+      margin: 0;
+      opacity: .8;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    code{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-weight: 900;
+      font-size: 22px;
+    }
+
+    footer{
+      margin-top: 22px;
+      font-size: 14px;
+      opacity: .85;
+    }
+
+    footer a{ color: inherit; font-weight: 800; }
+    footer img{ vertical-align: middle; }
+  </style>
+</head>
+
+<body>
+  <main class="wrap">
+
+    <div class="panel" id="panel">
+      <button data-case="NOR">Nor</button>
+      <button data-case="NOR_NORK">Nor-Nork</button>
+      <button data-case="NOR_NORI">Nor-Nori</button>
+      <button data-case="NOR_NORI_NORK">Nor-Nori-Nork</button>
+    </div>
+
+    <div class="actions">
+      <button id="sakatuBtn">SORTU</button>
+      <button id="emaitzakBtn">EMAITZAK</button>
+    </div>
+
+    <div>
+      <span class="pill" id="result">—</span>
+    </div>
+
+    <div class="box" id="solutionsBox">
+      <p class="muted"></p>
+    </div>
+
+    <footer>
+
+      <p style="margin:0 0 12px;">
+        <img src="logo.png" alt="Fisikasi logoa" style="height:60px;" />
+      </p>
+
+      <p style="margin:0 0 8px;">
+        <a href="https://creativecommons.org/licenses/by-nc/4.0/"
+          target="_blank" rel="license noopener">
+          <img alt="Creative Commons Lizentzia" style="border-width:0"
+              src="https://i.creativecommons.org/l/by-nc/4.0/88x31.png" />
+        </a>
+      </p>
+
+      <p style="margin:0;">
+        Lan hau <strong>@Fisikasi</strong>-rena da, eta
+        <a href="https://creativecommons.org/licenses/by-nc/4.0/"
+          target="_blank" rel="license noopener">
+          Creative Commons Aitortu–EzKomertziala 4.0 (CC BY-NC 4.0)
+        </a>
+        lizentziapean dago.
+      </p>
+
+    </footer>
+
+  </main>
+
+<script>
+  const panel = document.getElementById("panel");
+  const sakatuBtn = document.getElementById("sakatuBtn");
+  const emaitzakBtn = document.getElementById("emaitzakBtn");
+  const result = document.getElementById("result");
+  const solutionsBox = document.getElementById("solutionsBox");
+
+  // =========================
+  //  SOLUZIOAK (ORAIN / LEHEN)
+  //  Iturria: "Indikatiboko aditzen taulak" PDF
+  // =========================
+
+  // NOR
+  const SOL_NOR = {
+    "NI":   { orain:"naiz",   lehen:"nintzen", baldintza:"banintz",   hipotetikoa:"nintzateke",  irreala:"nintzatekeen" },
+    "ZU":   { orain:"zara",   lehen:"zinen",   baldintza:"bazina",    hipotetikoa:"zinateke",    irreala:"zinatekeen" },
+    "HURA": { orain:"da",     lehen:"zen",     baldintza:"balitz",    hipotetikoa:"litzateke",   irreala:"Zatekeen" },
+    "GU":   { orain:"gara",   lehen:"ginen",   baldintza:"bagina",    hipotetikoa:"ginateke",    irreala:"ginatekeen" },
+    "ZUEK": { orain:"zarete", lehen:"zineten", baldintza:"bazinete",  hipotetikoa:"zinatekete",  irreala:"zinateketen" },
+    "HAIEK":{ orain:"dira",   lehen:"ziren",   baldintza:"balira",    hipotetikoa:"lirateke",    irreala:"Ziratekeen" }
+  };
+
+  // NOR-NORI (NOR = HURA)
+  const SOL_NOR_NORI_HURA = {
+    "HURA-NIRI":  { orain:"zait",   lehen:"zitzaidan",  baldintza:"Balitzait",   hipotetikoa:"Litzaidake",   irreala:"zitzaidakeen" },
+    "HURA-ZURI":  { orain:"zaizu",  lehen:"zitzaizun",  baldintza:"Balitzaizu",  hipotetikoa:"Litzaizuke",   irreala:"zitzaizukeen" },
+    "HURA-HARI":  { orain:"zaio",   lehen:"zitzaion",   baldintza:"Balitzaio",   hipotetikoa:"Litzaioke",    irreala:"Zitzaiokeen" },
+    "HURA-GURI":  { orain:"zaigu",  lehen:"zitzaigun",  baldintza:"Balitzaigu",  hipotetikoa:"Litzaiguke",   irreala:"zitzaigukeen" },
+    "HURA-ZUEI":  { orain:"zaizue", lehen:"zitzaizuen", baldintza:"Balitzaizue", hipotetikoa:"Litzaizueke",  irreala:"zitzaizuekeen" },
+    "HURA-HAIEI": { orain:"zaie",   lehen:"zitzaien",   baldintza:"Balitzaie",   hipotetikoa:"Litzaieke",    irreala:"zitzaiekeen" }
+  };
+
+  // NOR-NORI (NOR = HAIEK)
+  const SOL_NOR_NORI_HAIEK = {
+    "HAIEK-NIRI":  { orain:"zaizkit",   lehen:"zitzaizkidan",  baldintza:"Balitzaizkit",   hipotetikoa:"Litzaizkidake",   irreala:"zitzaizkidakeen" },
+    "HAIEK-ZURI":  { orain:"zaizkizu",  lehen:"zitzaizkizun",  baldintza:"Balitzaizkizu",  hipotetikoa:"Litzazkizuke",     irreala:"zitzazkizukeen" },
+    "HAIEK-HARI":  { orain:"zaizkio",   lehen:"zitzaizkion",   baldintza:"Balitzaizkio",   hipotetikoa:"Litzazkioke",      irreala:"zitzaizkioekeen" },
+    "HAIEK-GURI":  { orain:"zaizkigu",  lehen:"zitzaizkigun",  baldintza:"Balitzaizkigu",  hipotetikoa:"Litzazkiguke",     irreala:"zitzaizkigukeen" },
+    "HAIEK-ZUEI":  { orain:"zaizkizue", lehen:"zitzaizkizuen", baldintza:"Balitzaizkizue", hipotetikoa:"Litzaizkizueke",   irreala:"zitzaizkizuekeen" },
+    "HAIEK-HAIEI": { orain:"zaizkie",   lehen:"zitzaizkien",   baldintza:"Balitzaizkie",   hipotetikoa:"Litzaizkieke",     irreala:"zitzaizkiek een" }
+  };
+
+  // NOR-NORK
+  const SOL_NOR_NORK = {
+    "NIK-HURA":  { orain:"dut",       lehen:"nuen",        baldintza:"Banu",        hipotetikoa:"Nuke",         irreala:"Nukeen" },
+    "NIK-ZU":    { orain:"zaitut",    lehen:"zintudan",    baldintza:"Bazintut",    hipotetikoa:"Zintuzket",    irreala:"zintuzkedan" },
+    "NIK-ZUEK":  { orain:"zaituztet", lehen:"zintuztedan", baldintza:"Bazintuztet", hipotetikoa:"Zintuzketet",  irreala:"Zintuzketedan" },
+    "NIK-HAIEK": { orain:"ditut",     lehen:"nituen",      baldintza:"Banitu",      hipotetikoa:"Nituzke",      irreala:"Nituzkeen" },
+
+    "HARK-NI":    { orain:"nau",       lehen:"ninduen",  baldintza:"Banindu",     hipotetikoa:"Ninduke",     irreala:"Nindukeen" },
+    "HARK-HURA":  { orain:"du",        lehen:"zuen",     baldintza:"Balu",        hipotetikoa:"Luke",        irreala:"Zukeen" },
+    "HARK-GU":    { orain:"gaitu",     lehen:"gintuen",  baldintza:"Bagintu",     hipotetikoa:"Gintuzke",    irreala:"Gintuzkeen" },
+    "HARK-ZU":    { orain:"zaitu",     lehen:"zintuen",  baldintza:"Bazintu",     hipotetikoa:"Zintuzke",    irreala:"Zintuzkeen" },
+    "HARK-ZUEK":  { orain:"zaituzte",  lehen:"zintuzten",baldintza:"Bazintuzte",  hipotetikoa:"Zintuzkete",  irreala:"Zintuzketen" },
+    "HARK-HAIEK": { orain:"ditu",      lehen:"zituen",   baldintza:"Balitu",      hipotetikoa:"Lituzke",     irreala:"Zituzkeen" },
+
+    "GUK-HURA":  { orain:"dugu",       lehen:"genuen",     baldintza:"Bagenu",       hipotetikoa:"Genuke",       irreala:"Genukeen" },
+    "GUK-ZU":    { orain:"zaitugu",    lehen:"zintugun",   baldintza:"Bazintugu",    hipotetikoa:"Zintuzkegu",   irreala:"Zintuzkegun" },
+    "GUK-ZUEK":  { orain:"zaituztegu", lehen:"zintuztegun",baldintza:"Bazintuztegu", hipotetikoa:"Zintuzketegu", irreala:"Zintuzketegun" },
+    "GUK-HAIEK": { orain:"ditugu",     lehen:"genituen",   baldintza:"Bagenitu",     hipotetikoa:"Genituzke",    irreala:"Genituzkeen" },
+
+    "ZUK-NI":    { orain:"nauzu",     lehen:"ninduzun",  baldintza:"Baninduzu",  hipotetikoa:"Nindukezu",  irreala:"Nindukezun" },
+    "ZUK-HURA":  { orain:"duzu",      lehen:"zenuen",    baldintza:"Bazenu",     hipotetikoa:"Zenuke",     irreala:"Zenukeen" },
+    "ZUK-GU":    { orain:"gaituzu",   lehen:"gintuzun",  baldintza:"Bagintuzu",  hipotetikoa:"Gintuzkezu", irreala:"Gintuzkezun" },
+    "ZUK-HAIEK": { orain:"dituzu",    lehen:"zenituen",  baldintza:"Bazenitu",   hipotetikoa:"Zenituzke",  irreala:"Zenituzkeen" },
+
+    "ZUEK-NI":   { orain:"nauzue",    lehen:"ninduzuen", baldintza:"Baninduzue", hipotetikoa:"Nindukezue", irreala:"Nindukezuen" },
+    "ZUEK-HURA": { orain:"duzue",     lehen:"zenuten",   baldintza:"Bazenute",   hipotetikoa:"Zenukete",   irreala:"Zenuketen" },
+    "ZUEK-GU":   { orain:"gaituzue",  lehen:"gintuzuen", baldintza:"Bagintuzue", hipotetikoa:"Gintuzkezue",irreala:"Gintuzkezuen" },
+    "ZUEK-HAIEK":{ orain:"dituzue",   lehen:"zenituzten",baldintza:"Bazenituzte",hipotetikoa:"Zenituzkete",irreala:"Zenituzketen" },
+
+    "HAIEK-NI":    { orain:"naute",      lehen:"ninduten",  baldintza:"Banindute",   hipotetikoa:"Nindukete",    irreala:"Ninduketen" },
+    "HAIEK-HURA":  { orain:"dute",       lehen:"zuten",     baldintza:"Balute",      hipotetikoa:"Lukete",       irreala:"Zuketen" },
+    "HAIEK-GU":    { orain:"gaituzte",   lehen:"gintuzten", baldintza:"Bagintuzte",  hipotetikoa:"Gintuzkete",   irreala:"Gintuzketen" },
+    "HAIEK-ZU":    { orain:"zaituzte",   lehen:"zintuzten", baldintza:"Bazintuzte",  hipotetikoa:"Zintuzkete",   irreala:"Zintuzketen" },
+    "HAIEK-ZUEK":  { orain:"zaituztete", lehen:"zintuzteten",baldintza:"Bazintuztete",hipotetikoa:"Zintuzketete",irreala:"Zintuzketeten" },
+    "HAIEK-HAIEK": { orain:"dituzte",    lehen:"zituzten",  baldintza:"Balituzte",   hipotetikoa:"Lituzkete",    irreala:"Zituzketen" }
+  };
+
+  // NOR-NORI-NORK
+  const SOL_NOR_NORI_NORK = {
+    "NIK-HARI-HURA":   { orain:"diot",   lehen:"nion",   baldintza:"Banio",   hipotetikoa:"Nioke",   irreala:"Niokeen" },
+    "NIK-ZURI-HURA":   { orain:"dizut",  lehen:"nizun",  baldintza:"Banizu",  hipotetikoa:"Nizuke",  irreala:"Nizukeen" },
+    "NIK-ZUEI-HURA":   { orain:"dizuet", lehen:"nizuen", baldintza:"Banizue", hipotetikoa:"Nizueke", irreala:"Nizuekeen" },
+    "NIK-HAIEI-HURA":  { orain:"diet",   lehen:"nien",   baldintza:"Banie",   hipotetikoa:"Nieke",   irreala:"Niekeen" },
+
+    "NIK-HARI-HAIEK":  { orain:"dizkiot",   lehen:"nizkion",   baldintza:"Banizkio",   hipotetikoa:"Nizkioke",   irreala:"Nizkiokeen" },
+    "NIK-ZURI-HAIEK":  { orain:"dizkizut",  lehen:"nizkizun",  baldintza:"Banizkizu",  hipotetikoa:"Nizkizuke",  irreala:"Nizkizukeen" },
+    "NIK-ZUEI-HAIEK":  { orain:"dizkizuet", lehen:"nizkizuen", baldintza:"Banizkizue", hipotetikoa:"Nizkizueke", irreala:"Nizkizuekeen" },
+    "NIK-HAIEI-HAIEK": { orain:"dizkiet",   lehen:"nizkien",   baldintza:"Banizkie",   hipotetikoa:"Nizkieke",   irreala:"Nizkiekeen" },
+
+    "HARK-NIRI-HURA":  { orain:"dit",   lehen:"zidan",  baldintza:"Balit",   hipotetikoa:"Lidake",  irreala:"Zidakeen" },
+    "HARK-HARI-HURA":  { orain:"dio",   lehen:"zion",   baldintza:"Balio",   hipotetikoa:"Lioke",   irreala:"Ziokeen" },
+    "HARK-GURI-HURA":  { orain:"digu",  lehen:"zigun",  baldintza:"Baligu",  hipotetikoa:"Liguke",  irreala:"Zigukeen" },
+    "HARK-ZURI-HURA":  { orain:"dizu",  lehen:"zizun",  baldintza:"Balizu",  hipotetikoa:"Lizuke",  irreala:"Zizukeen" },
+    "HARK-ZUEI-HURA":  { orain:"dizue", lehen:"zizuen", baldintza:"Balizue", hipotetikoa:"Lizueke", irreala:"Zizuekeen" },
+    "HARK-HAIEI-HURA": { orain:"die",   lehen:"zien",   baldintza:"Balie",   hipotetikoa:"Lieke",   irreala:"Ziekeen" },
+
+    "HARK-NIRI-HAIEK":  { orain:"dizkit",   lehen:"zizkidan",  baldintza:"Balizkit",   hipotetikoa:"Lizkidake",  irreala:"Zizkidakeen" },
+    "HARK-HARI-HAIEK":  { orain:"dizkio",   lehen:"zizkion",   baldintza:"Balizkio",   hipotetikoa:"Lizkioke",   irreala:"Zizkiokeen" },
+    "HARK-GURI-HAIEK":  { orain:"dizkigu",  lehen:"zizkigun",  baldintza:"Balizkigu",  hipotetikoa:"Lizkiguke",  irreala:"Zizkigukeeen" },
+    "HARK-ZURI-HAIEK":  { orain:"dizkizu",  lehen:"zizkizun",  baldintza:"Balizkizu",  hipotetikoa:"Lizkizuke",  irreala:"Zizkizukeen" },
+    "HARK-ZUEI-HAIEK":  { orain:"dizkizue", lehen:"zizkizuen", baldintza:"Balizkizue", hipotetikoa:"Lizkizueke", irreala:"Zizkizuekeen" },
+    "HARK-HAIEI-HAIEK": { orain:"dizkie",   lehen:"zizkien",   baldintza:"Balizkie",   hipotetikoa:"Lizkieke",   irreala:"Zizkiekeen" },
+
+    "GUK-HARI-HURA":   { orain:"diogu",   lehen:"genion",  baldintza:"Bagenio",   hipotetikoa:"Genioke",   irreala:"Geniokeen" },
+    "GUK-ZURI-HURA":   { orain:"dizugu",  lehen:"genizun", baldintza:"Bagenizu",  hipotetikoa:"Genizuke",  irreala:"Genizukeen" },
+    "GUK-ZUEI-HURA":   { orain:"dizuegu", lehen:"genizuen",baldintza:"Bagenizue", hipotetikoa:"Genizueke", irreala:"Genizuekeen" },
+    "GUK-HAIEI-HURA":  { orain:"diegu",   lehen:"genien",  baldintza:"Bagenie",   hipotetikoa:"Genieke",   irreala:"Geniekeen" },
+
+    "GUK-HARI-HAIEK":  { orain:"dizkiogu",   lehen:"genizkion",   baldintza:"Bagenizkio",   hipotetikoa:"Genizkioke",   irreala:"Genizkiokeen" },
+    "GUK-ZURI-HAIEK":  { orain:"dizkizugu",  lehen:"genizkizun",  baldintza:"Bagenizkizu",  hipotetikoa:"Genizkizuke",  irreala:"Genizkizukeen" },
+    "GUK-ZUEI-HAIEK":  { orain:"dizkizuegu", lehen:"genizkizuen", baldintza:"Bagenizkizue", hipotetikoa:"Genizkizueke", irreala:"Genizkizuekeen" },
+    "GUK-HAIEI-HAIEK": { orain:"dizkiegu",   lehen:"genizkien",   baldintza:"Bagenizkie",   hipotetikoa:"Genizkieke",   irreala:"Genizkiekeen" },
+
+    "ZUK-NIRI-HURA":   { orain:"didazu",  lehen:"zenidan", baldintza:"Bazenit",   hipotetikoa:"Zenidake",  irreala:"Zenidakeen" },
+    "ZUK-HARI-HURA":   { orain:"diozu",   lehen:"zenion",  baldintza:"Bazenio",   hipotetikoa:"Zenioke",   irreala:"Zeniokeen" },
+    "ZUK-GURI-HURA":   { orain:"diguzu",  lehen:"zenigun", baldintza:"Bazenigu",  hipotetikoa:"Zeniguke",  irreala:"Zenigukeen" },
+    "ZUK-HAIEI-HURA":  { orain:"diezu",   lehen:"zenien",  baldintza:"Bazenie",   hipotetikoa:"Zenieke",   irreala:"Zeniekeen" },
+
+    "ZUK-NIRI-HAIEK":   { orain:"dizkidazu",  lehen:"zenizkidan", baldintza:"Bazenizkit",   hipotetikoa:"Zenizkidake",  irreala:"Zenizkidakeen" },
+    "ZUK-HARI-HAIEK":   { orain:"dizkiozu",   lehen:"zenizkion",  baldintza:"Bazenizkio",   hipotetikoa:"Zenizkioke",   irreala:"Zenizkiokeen" },
+    "ZUK-GURI-HAIEK":   { orain:"dizkiguzu",  lehen:"zenizkigun",  baldintza:"Bazenizkigu",  hipotetikoa:"Zenizkiguke",  irreala:"Zenizkigukeen" },
+    "ZUK-HAIEI-HAIEK":  { orain:"dizkiezu",   lehen:"zenizkien",   baldintza:"Bazenizkie",   hipotetikoa:"Zenizkieke",   irreala:"Zenizkiekeen" },
+
+    "ZUEK-NIRI-HURA":  { orain:"didazue", lehen:"zenidaten", baldintza:"Bazenidate", hipotetikoa:"Zenidakete", irreala:"Zenidaketen" },
+    "ZUEK-HARI-HURA":  { orain:"diozue",  lehen:"zenioten",  baldintza:"Bazeniote",  hipotetikoa:"Zeniokete",  irreala:"Zenioketen" },
+    "ZUEK-GURI-HURA":  { orain:"diguzue", lehen:"zeniguten", baldintza:"Bazenigute", hipotetikoa:"Zenigukete", irreala:"Zeniguketen" },
+    "ZUEK-HAIEI-HURA": { orain:"diezue",  lehen:"zenieten",  baldintza:"Bazeniete",  hipotetikoa:"Zeniekete",  irreala:"Zenieketen" },
+
+    "ZUEK-NIRI-HAIEK":  { orain:"dizkidazue", lehen:"zenizkidaten", baldintza:"Bazenizkidate", hipotetikoa:"Zenizkidakete", irreala:"Zenizkidaketen" },
+    "ZUEK-HARI-HAIEK":  { orain:"dizkiozue",  lehen:"zenizkioten",  baldintza:"Bazenizkiote",  hipotetikoa:"Zenizkiokete",  irreala:"Zenizkioketen" },
+    "ZUEK-GURI-HAIEK":  { orain:"dizkiguzue", lehen:"zenizkiguten", baldintza:"Bazenizkigute", hipotetikoa:"Zenizkigukete", irreala:"Zenizkiguketen" },
+    "ZUEK-HAIEI-HAIEK": { orain:"dizkiezue",  lehen:"zenizkieten",  baldintza:"Bazenizkiete",  hipotetikoa:"Zenizkiekete",  irreala:"Zenizkieketen" },
+
+    "HAIEK-NIRI-HURA":  { orain:"didate",  lehen:"zidaten",  baldintza:"Balidate",  hipotetikoa:"Lidakete",  irreala:"Zidaketen" },
+    "HAIEK-HARI-HURA":  { orain:"diote",   lehen:"zioten",   baldintza:"Baliote",   hipotetikoa:"Liokete",   irreala:"Zioketen" },
+    "HAIEK-GURI-HURA":  { orain:"digute",  lehen:"ziguten",  baldintza:"Baligute",  hipotetikoa:"Ligukete",  irreala:"Ziguketen" },
+    "HAIEK-ZURI-HURA":  { orain:"dizute",  lehen:"zizuten",  baldintza:"Balizute",  hipotetikoa:"Lizukete",  irreala:"Zizuketen" },
+    "HAIEK-ZUEI-HURA":  { orain:"dizuete", lehen:"zizueten", baldintza:"Balizuete", hipotetikoa:"Lizuekete", irreala:"Zizueketen" },
+    "HAIEK-HAIEI-HURA": { orain:"diete",   lehen:"zieten",   baldintza:"Baliete",   hipotetikoa:"Liekete",   irreala:"Zieketen" },
+
+    "HAIEK-NIRI-HAIEK":  { orain:"dizkidate",  lehen:"zizkidaten",  baldintza:"Balizkidate",  hipotetikoa:"Lizkidakete",  irreala:"Zizkidaketen" },
+    "HAIEK-HARI-HAIEK":  { orain:"dizkiote",   lehen:"zizkioten",   baldintza:"Balizkiote",   hipotetikoa:"Lizkiokete",   irreala:"Zizkioketen" },
+    "HAIEK-GURI-HAIEK":  { orain:"dizkigute",  lehen:"zizkiguten",  baldintza:"Balizkigute",  hipotetikoa:"Lizkigukete",  irreala:"Zizkiguketen" },
+    "HAIEK-ZURI-HAIEK":  { orain:"dizkizute",  lehen:"zizkizuten",  baldintza:"Balizkizute",  hipotetikoa:"Lizkizukete",  irreala:"Zizkizuketen" },
+    "HAIEK-ZUEI-HAIEK":  { orain:"dizkizuete", lehen:"zizkizueten", baldintza:"Balizkizuete", hipotetikoa:"Lizkizuekete", irreala:"Zizkizueketen" },
+    "HAIEK-HAIEI-HAIEK": { orain:"dizkiete",   lehen:"zizkieten",   baldintza:"Balizkiete",   hipotetikoa:"Lizkiekete",   irreala:"Zizkieketen" }
+  };
+
+  function setBoxIdle(msg){
+    solutionsBox.innerHTML = `<h3>EMAITZAK</h3><p class="muted">${msg}</p>`;
+  }
+
+  function showSolutions(key, sol){
+    solutionsBox.innerHTML = `
+      <h2>EMAITZAK</h2>
+      <p class="line">ORAINALDIA: <code>${sol.orain}</code></p>
+      <p class="line">LEHENALDIA: <code>${sol.lehen}</code></p>
+      <p class="line">BALDINTZA: <code>${sol.baldintza}</code></p>
+      <p class="line">ONDORIO HIPOTETIKOA: <code>${sol.hipotetikoa}</code></p>
+      <p class="line">ONDORIO IRREALA: <code>${sol.irreala}</code></p>
+    `;
+  }
+
+  panel.addEventListener("click", (e) => {
+    const btn = e.target.closest("button");
+    if(!btn) return;
+    btn.classList.toggle("selected");
+  });
+
+  let lastKey = null;
+  let lastSol = null;
+
+  function pickRandom(arr){ return arr[Math.floor(Math.random() * arr.length)]; }
+
+  function genFromCase(caseType){
+    if(caseType === "NOR"){
+      const keys = Object.keys(SOL_NOR);
+      const k = pickRandom(keys);
+      return { key: k, sol: SOL_NOR[k] };
+    }
+
+    if(caseType === "NOR_NORI"){
+      const merged = { ...SOL_NOR_NORI_HURA, ...SOL_NOR_NORI_HAIEK };
+      const keys = Object.keys(merged);
+      const k = pickRandom(keys);
+      return { key: k, sol: merged[k] };
+    }
+
+    if(caseType === "NOR_NORK"){
+      const keys = Object.keys(SOL_NOR_NORK);
+      const k = pickRandom(keys);
+      return { key: k, sol: SOL_NOR_NORK[k] };
+    }
+
+    if(caseType === "NOR_NORI_NORK"){
+      const keys = Object.keys(SOL_NOR_NORI_NORK);
+      const k = pickRandom(keys);
+      return { key: k, sol: SOL_NOR_NORI_NORK[k] };
+    }
+
+    return null;
+  }
+
+  sakatuBtn.addEventListener("click", () => {
+    const selected = [...panel.querySelectorAll("button.selected")];
+
+    if(selected.length === 0){
+      result.textContent = "—";
+      lastKey = null;
+      lastSol = null;
+      setBoxIdle("Aukeratu gutxienez sistema bat.");
+      return;
+    }
+
+    const chosenBtn = pickRandom(selected);
+    const pack = genFromCase(chosenBtn.dataset.case);
+
+    lastKey = pack.key.toUpperCase();
+    lastSol = pack.sol;
+
+    result.textContent = lastKey;
+    setBoxIdle("-");
+  });
+
+  emaitzakBtn.addEventListener("click", () => {
+    if(!lastKey || !lastSol){
+      setBoxIdle("Lehenengo SAKATU egin.");
+      return;
+    }
+    showSolutions(lastKey, lastSol);
+  });
+
+  // Registrar el service worker
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./service-worker.js")
+        .then(() => console.log("Service Worker ondo erregistratua"))
+        .catch((error) => console.error("Service Worker errorea:", error));
+    });
+  }
+</script>
+
+</body>
+</html>
