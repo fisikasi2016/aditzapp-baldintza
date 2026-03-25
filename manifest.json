@@ -1,6 +1,6 @@
 {
   "name": "Aditzapp Baldintza",
-  "short_name": "Aditzak",
+  "short_name": "Aditzapp 2",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#fafafa",
